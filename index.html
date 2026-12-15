@@ -63,8 +63,24 @@ tbody tr:nth-child(even):not(:last-child){background:#faf4e9}
 .heat-table tbody td{border-inline-start:1px solid #e9dfd0}
 .heat-table tbody tr:last-child{outline:1px solid var(--accent);outline-offset:-1px}
 @media print{.heat-table td,.heat-legend span{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.heading-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.heading-row button,#title-form button{margin:0;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:5px}
+#title-form[hidden],.heading-row button[hidden]{display:none}
+#title-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+#title-input{flex:1 1 18em;min-width:0;padding:7px;border:1px solid var(--line);border-radius:5px;font:inherit}
+#title-form small{flex-basis:100%;color:var(--muted)}
+@media print{.heading-row button,#title-form{display:none}}
 </style><body>
-<aside><nav aria-label="看板目录"><a href="#overview">总量走势</a><a href="#monthly">环比拆分</a><a href="#yearly">同比拆分</a><a href="#bls">BLS 中文表 A</a></nav></aside><main><header><div class="date">2026 年 11 月</div><h1>美国11月PPI整体降温、核心走强</h1>
+<aside><nav aria-label="看板目录"><a href="#overview">总量走势</a><a href="#monthly">环比拆分</a><a href="#yearly">同比拆分</a><a href="#bls">BLS 中文表 A</a></nav></aside><main><header><div class="date">2026 年 11 月</div><div class="heading-row"><h1 id="dashboard-title">美国11月PPI整体降温、核心走强</h1><button type="button" id="edit-title" aria-controls="title-form" hidden>编辑标题</button></div>
+<form id="title-form" hidden>
+  <label for="title-input">标题</label>
+  <input id="title-input" required maxlength="120">
+  <button type="submit">保存</button>
+  <button type="button" id="cancel-title">取消</button>
+  <button type="button" id="reset-title">恢复默认</button>
+  <small>修改仅保存在当前浏览器。</small>
+</form>
 </header>
 <section id="overview"><h2>总量走势</h2>
 <article><h3>PPI数据整体表现</h3><p>美国11月PPI同比录得5.7%，为2026年8月以来新低，低于市场预期的5.9%。美国11月PPI环比录得-0.1%，为2026年6月以来首次转负，市场预期为-0.2%。但剔除食品和能源的核心PPI环比上涨0.4%，市场预期涨幅为0.2%，核心PPI同比上涨4.9%，低于市场预期的5.1%。</p></article>
@@ -101,5 +117,46 @@ document.querySelectorAll('figure a').forEach(link => link.addEventListener('cli
 }));
 viewer.querySelector('button').onclick = () => viewer.close();
 viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-setInterval(() => { if (!viewer.open && !document.hidden) location.reload(); }, 60000);
+const heading = document.querySelector('#dashboard-title');
+const defaultHeading = heading.textContent;
+const titleKey = 'us-ppi-dashboard:custom-title';
+const editTitle = document.querySelector('#edit-title');
+const titleForm = document.querySelector('#title-form');
+const titleInput = document.querySelector('#title-input');
+const storedTitle = localStorage.getItem(titleKey);
+if (storedTitle) heading.textContent = storedTitle;
+editTitle.hidden = false;
+editTitle.onclick = () => {
+  titleInput.value = heading.textContent;
+  titleInput.setCustomValidity('');
+  titleForm.hidden = false;
+  titleInput.focus();
+  titleInput.select();
+};
+const closeEditor = () => {
+  titleForm.hidden = true;
+  editTitle.focus();
+};
+titleInput.oninput = () => titleInput.setCustomValidity('');
+titleForm.onsubmit = event => {
+  event.preventDefault();
+  const value = titleInput.value.trim();
+  if (!value) {
+    titleInput.setCustomValidity('请输入标题');
+    titleInput.reportValidity();
+    return;
+  }
+  localStorage.setItem(titleKey, value);
+  heading.textContent = value;
+  closeEditor();
+};
+document.querySelector('#cancel-title').onclick = closeEditor;
+document.querySelector('#reset-title').onclick = () => {
+  localStorage.removeItem(titleKey);
+  heading.textContent = defaultHeading;
+  closeEditor();
+};
+setInterval(() => {
+  if (!viewer.open && titleForm.hidden && !document.hidden) location.reload();
+}, 60000);
 </script></body></html>
