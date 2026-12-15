@@ -37,6 +37,22 @@ thead th{text-align:center;background:#dbe9f8}tbody th{text-align:left}tbody tr:
 tbody tr:last-child{background:#dcebf9;font-weight:700}
 @media(max-width:780px){body{display:block}aside{height:auto;position:static;padding:12px 16px}aside nav{display:flex;gap:14px}main{padding-top:24px}}
 @media print{body{display:block}aside{display:none}}
+
+/* Global PMI dashboard palette */
+:root{--bg:#eef0f3;--paper:#fcfbf8;--ink:#203047;--muted:#57677a;--accent:#325477;--soft:#e6edf5;--line:#d5dde7}
+body{background:var(--bg);color:var(--ink)}
+aside{background:var(--paper);border-color:var(--line)}
+aside nav a{color:var(--muted);text-decoration:none;padding:6px 8px}
+aside nav a:hover,aside nav a:focus-visible{background:var(--soft);color:var(--accent)}
+main{width:calc(100% - 40px);margin:28px auto 60px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,4vw,48px)}
+header{border-top:3px solid var(--accent);padding-top:16px}
+h1,h2,h3,figcaption{color:var(--ink)}.date{color:var(--accent)}
+figure,article{background:#fff;border-color:var(--line);border-radius:8px}
+article{border-left-color:var(--accent)}
+thead th,tbody tr:last-child{background:var(--soft)}
+tbody tr:nth-child(even):not(:last-child){background:#f6f8fa}
+@media(max-width:780px){main{width:calc(100% - 24px);margin:12px auto 30px}}
+@media print{body,main{background:#fff}main{width:100%;margin:0;border:0}}
 </style><body>
 <aside><nav aria-label="看板目录"><a href="#overview">总量走势</a><a href="#monthly">环比拆分</a><a href="#yearly">同比拆分</a><a href="#bls">BLS 中文表 A</a></nav></aside><main><header><div class="date">2026 年 11 月</div><h1>美国 PPI 看板</h1>
 </header>
